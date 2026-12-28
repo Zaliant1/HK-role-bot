@@ -285,8 +285,10 @@ export const checkmeHandler = async (interaction) => {
 
     const member = await interaction.guild.members.fetch(userId);
 
-    const vcHasRole = member.roles.cache.has(VC_ROLE);
-    const imgHasRole = member.roles.cache.has(IMG_ROLE);
+    const hasRole = {
+      VC: member.roles.cache.has(VC_ROLE),
+      IMG: member.roles.cache.has(IMG_ROLE)
+    };
 
     const {
       messageCount,
@@ -312,10 +314,11 @@ export const checkmeHandler = async (interaction) => {
 
     for (const [roleName, roleId] of Object.entries(roleMap)) {
       if (!eligibleRoles.includes(roleName)) continue;
-      if (member.roles.cache.has(roleId)) continue;
+      if (hasRole[roleName]) continue;
 
       try {
         await member.roles.add(roleId);
+        hasRole[roleName] = true;
 
         console.log(
           `${member.user.tag}: Assigned ${roleName} role through checkme.`
@@ -338,8 +341,8 @@ export const checkmeHandler = async (interaction) => {
         joinedTimestamp: effectiveJoinedTimestamp,
         infractionTier,
         optedOut,
-        vcHasRole,
-        imgHasRole
+        vcHasRole: hasRole.VC,
+        imgHasRole: hasRole.IMG
       }
     });
   } catch (error) {
